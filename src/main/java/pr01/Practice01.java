@@ -6,12 +6,39 @@ public class Practice01 {
 
   public static void main(String[] args) {
 
-    Scanner scanner = new Scanner(System.in);
-
     System.out.println("Практическая работа №1");
     System.out.println("Вариант: 17");
     System.out.println("Титов Михаил Вячеславович");
     System.out.println("Группа: БОМ31ПРИ");
+
+    if (args.length == 7) {
+
+      double radius = Double.parseDouble(args[0]);
+      double length = Double.parseDouble(args[1]);
+
+      double a = Double.parseDouble(args[2]);
+      double b = Double.parseDouble(args[3]);
+
+      double x = Double.parseDouble(args[4]);
+      double y = Double.parseDouble(args[5]);
+      double z = Double.parseDouble(args[6]);
+
+      System.out.println("\nЗадача 7:");
+      task07(radius);
+
+      System.out.println("\nЗадача 14:");
+      task14(length);
+
+      System.out.println("\nЗадача 47:");
+      task47(a, b);
+
+      System.out.println("\nЗадача 52:");
+      task52(x, y, z);
+
+      return;
+    }
+
+    Scanner scanner = new Scanner(System.in);
 
     System.out.println("\nЗадача 7:");
     System.out.print("Введите радиус R: ");
