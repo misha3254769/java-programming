@@ -27,8 +27,13 @@ public class Character {
   }
 
   public final String info() {
-    return getClass().getSimpleName() + ": " + name
-        + ", уровень: " + level + ", здоровье: " + health;
+    return getClass().getSimpleName()
+        + ": "
+        + name
+        + ", уровень: "
+        + level
+        + ", здоровье: "
+        + health;
   }
 
   public void act() {
