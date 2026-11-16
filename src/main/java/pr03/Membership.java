@@ -50,10 +50,16 @@ public class Membership {
 
   @Override
   public String toString() {
-    return "Клиент: " + client
-        + "\nТип абонемента: " + type
-        + "\nСрок: " + months + " месяцев"
-        + "\nСтоимость: " + price + " руб.";
+    return "Клиент: "
+        + client
+        + "\nТип абонемента: "
+        + type
+        + "\nСрок: "
+        + months
+        + " месяцев"
+        + "\nСтоимость: "
+        + price
+        + " руб.";
   }
 
   @Override
