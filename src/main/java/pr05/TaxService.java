@@ -1,94 +1,91 @@
 package pr05;
 
-import java.util.Locale;
-import java.util.Objects;
-
-/** Сервис полиморфной обработки налоговых правил */
-public final class TaxService {
+public class TaxService {
 
   private final TaxRule[] rules;
-  private final Applicable[] applicableRules;
-  private final Reportable[] reportableRules;
   private final double amount;
 
   public TaxService(TaxRule[] rules, double amount) {
-    Objects.requireNonNull(rules, "Массив правил не может быть null.");
-    TaxRule.validateAmount(amount);
-
-    this.rules = rules.clone();
-    this.amount = amount;
-    this.applicableRules = new Applicable[rules.length];
-    this.reportableRules = new Reportable[rules.length];
-
-    for (int i = 0; i < this.rules.length; i++) {
-      TaxRule rule = Objects.requireNonNull(this.rules[i], "Правило не может быть null.");
-      if (!(rule instanceof Applicable applicable) || !(rule instanceof Reportable reportable)) {
-        throw new IllegalArgumentException("Правило должно реализовать Applicable и Reportable.");
+    if (rules == null || !Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Некорректные данные для расчёта.");
+    }
+    for (TaxRule rule : rules) {
+      if (rule == null) {
+        throw new IllegalArgumentException("Массив содержит пустое налоговое правило.");
       }
-      applicableRules[i] = applicable;
-      reportableRules[i] = reportable;
     }
+    this.rules = rules;
+    this.amount = amount;
   }
 
-  /** Суммирование через массив интерфейсного типа Applicable[]. */
-  public double sumTaxes(Applicable[] values, double amount) {
-    Objects.requireNonNull(values, "Массив налогов не может быть null.");
-    TaxRule.validateAmount(amount);
-
+  public double sumTaxes(Applicable[] rules, double amount) {
+    if (rules == null || !Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Некорректные данные для расчёта.");
+    }
     double sum = 0;
-    for (Applicable applicable : values) {
-      sum += Objects.requireNonNull(applicable).apply(amount);
+    for (Applicable rule : rules) {
+      if (rule == null) {
+        throw new IllegalArgumentException("Массив содержит пустое налоговое правило.");
+      }
+      sum += rule.apply(amount);
     }
     return sum;
   }
 
-  /** Сумма налогов, заранее подготовленных при создании сервиса. */
-  public double totalAppliedTax() {
-    return sumTaxes(applicableRules, amount);
+  public void printReports(Reportable[] rules, double amount) {
+    if (rules == null || !Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Некорректные данные для отчёта.");
+    }
+    for (Reportable rule : rules) {
+      if (rule == null) {
+        throw new IllegalArgumentException("Массив содержит пустое налоговое правило.");
+      }
+      rule.printReport(amount);
+    }
   }
 
-  /** Выполнение переданной стратегии Calculation над массивом. */
-  public double sumWithCalculation(TaxRule[] values, Calculation calculation) {
-    Objects.requireNonNull(values, "Массив правил не может быть null.");
-    Objects.requireNonNull(calculation, "Алгоритм расчёта не может быть null.");
-
+  public double sumWithCalculation(TaxRule[] rules, Calculation calculation) {
+    if (rules == null || calculation == null) {
+      throw new IllegalArgumentException("Массив и алгоритм должны быть заданы.");
+    }
     double sum = 0;
-    for (TaxRule rule : values) {
-      sum += calculation.calculate(Objects.requireNonNull(rule));
+    for (TaxRule rule : rules) {
+      if (rule == null) {
+        throw new IllegalArgumentException("Массив содержит пустое налоговое правило.");
+      }
+      sum += calculation.calculate(rule);
     }
     return sum;
   }
 
-  /** Печать отчётов через массив интерфейсного типа Reportable[]. */
-  public void printReports(Reportable[] values, double amount) {
-    Objects.requireNonNull(values, "Массив отчётов не может быть null.");
-    TaxRule.validateAmount(amount);
-
-    for (Reportable reportable : values) {
-      Objects.requireNonNull(reportable).printReport(amount);
+  public void printSelected(TaxRule[] rules, Selection selection, double amount) {
+    if (rules == null || selection == null || !Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Некорректные данные для отбора.");
     }
-  }
-
-  /** Отбор по переданной стратегии Selection. */
-  public void printSelected(Selection selection) {
-    Objects.requireNonNull(selection, "Условие отбора не может быть null.");
-
     boolean found = false;
     for (TaxRule rule : rules) {
+      if (rule == null) {
+        throw new IllegalArgumentException("Массив содержит пустое налоговое правило.");
+      }
       if (selection.test(rule)) {
-        System.out.printf(Locale.ROOT, "  %s: %.2f%n", rule.getName(), rule.tax(amount));
         found = true;
+        System.out.println(rule.getName() + ": " + rule.tax(amount));
       }
     }
     if (!found) {
-      System.out.println("  Налоги, удовлетворяющие условию, не найдены.");
+      System.out.println("Налоги, удовлетворяющие условию, не найдены.");
     }
   }
 
-  /** Метод без параметров для Runnable и ссылки service::printReport. */
   public void printReport() {
-    System.out.printf(Locale.ROOT, "=== ОТЧЁТ ДЛЯ СУММЫ %.2f ===%n", amount);
-    printReports(reportableRules, amount);
-    System.out.printf(Locale.ROOT, "ИТОГО: %.2f%n", totalAppliedTax());
+    System.out.println("Отчёт для суммы " + amount + ":");
+    double sum = 0;
+    for (TaxRule rule : rules) {
+      if (rule instanceof Reportable reportable) {
+        reportable.printReport(amount);
+      }
+      sum += rule.tax(amount);
+    }
+    System.out.println("Итого: " + sum);
   }
 }

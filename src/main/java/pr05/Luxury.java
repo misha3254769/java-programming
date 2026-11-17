@@ -1,12 +1,6 @@
 package pr05;
 
-import java.util.Locale;
-
-/** Налог на роскошь: 10% только с части сверх 100 000 */
-public final class Luxury extends TaxRule implements Applicable, Reportable {
-
-  private static final double THRESHOLD = 100_000.0;
-  private static final double RATE = 0.10;
+public class Luxury extends TaxRule implements Applicable, Reportable {
 
   public Luxury() {
     super("Налог на роскошь");
@@ -14,8 +8,13 @@ public final class Luxury extends TaxRule implements Applicable, Reportable {
 
   @Override
   public double tax(double amount) {
-    validateAmount(amount);
-    return amount > THRESHOLD ? (amount - THRESHOLD) * RATE : 0.0;
+    if (!Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Сумма должна быть неотрицательным числом.");
+    }
+    if (amount > 100_000) {
+      return (amount - 100_000) * 0.10;
+    }
+    return 0;
   }
 
   @Override
@@ -25,6 +24,6 @@ public final class Luxury extends TaxRule implements Applicable, Reportable {
 
   @Override
   public String report(double amount) {
-    return String.format(Locale.ROOT, "%s: %.2f", getName(), tax(amount));
+    return getName() + ": " + tax(amount);
   }
 }

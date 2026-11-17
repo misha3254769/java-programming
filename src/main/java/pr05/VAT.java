@@ -1,11 +1,6 @@
 package pr05;
 
-import java.util.Locale;
-
-/** НДС: 20% переданной суммы */
-public final class VAT extends TaxRule implements Applicable, Reportable {
-
-  private static final double RATE = 0.20;
+public class VAT extends TaxRule implements Applicable, Reportable {
 
   public VAT() {
     super("НДС");
@@ -13,8 +8,10 @@ public final class VAT extends TaxRule implements Applicable, Reportable {
 
   @Override
   public double tax(double amount) {
-    validateAmount(amount);
-    return amount * RATE;
+    if (!Double.isFinite(amount) || amount < 0) {
+      throw new IllegalArgumentException("Сумма должна быть неотрицательным числом.");
+    }
+    return amount * 0.20;
   }
 
   @Override
@@ -24,6 +21,6 @@ public final class VAT extends TaxRule implements Applicable, Reportable {
 
   @Override
   public String report(double amount) {
-    return String.format(Locale.ROOT, "%s: %.2f", getName(), tax(amount));
+    return getName() + ": " + tax(amount);
   }
 }
