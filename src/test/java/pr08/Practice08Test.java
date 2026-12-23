@@ -24,9 +24,7 @@ class Practice08Test {
     Path path = tempDir.resolve("items.txt");
     Files.writeString(
         path,
-        "Железный меч;Обычный;7;25\n"
-            + "Некорректная строка\n"
-            + "Стальной меч;Обычный;8;45\n");
+        "Железный меч;Обычный;7;25\n" + "Некорректная строка\n" + "Стальной меч;Обычный;8;45\n");
 
     List<Item> items = ItemLoader.load(path);
 
@@ -94,8 +92,7 @@ class Practice08Test {
   void reportAppliesFormatterAndConsumer() {
     List<Item> items =
         List.of(
-            new Item("Железный меч", "Обычный", 7, 25),
-            new Item("Стальной меч", "Обычный", 8, 45));
+            new Item("Железный меч", "Обычный", 7, 25), new Item("Стальной меч", "Обычный", 8, 45));
     Function<Item, String> formatter = item -> item.getName() + " | Сила: " + item.getPower();
     List<String> lines = new ArrayList<>();
     Consumer<String> printer = lines::add;
