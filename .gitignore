@@ -13,3 +13,7 @@ target/
 
 # OS
 .DS_Store
+
+# Результаты работы практической №9
+data/v17/output.txt
+data/v17/sms-copy.log
